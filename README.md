@@ -2,71 +2,61 @@
 
 # Doubao Speech
 
-**English** | [中文](README.zh.md)
+**中文** | [English](README.en.md)
 
 </div>
 
-> An OpenAI-compatible speech-to-text server that runs on your Windows machine.
-> It exposes the cloud speech recognition built into Doubao IME as `/v1/audio/transcriptions`.
-> No login, no API key. Ships with a desktop app and a CLI.
+> 在 Windows 本机运行的 OpenAI 兼容语音转写服务。
+> 把豆包输入法自带的云端语音识别，包装成任何工具都能调用的 `/v1/audio/transcriptions`。
+> 免登录、免 API Key，自带桌面界面与命令行。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/surge-me/doubao-speech)](https://github.com/surge-me/doubao-speech/releases)
+![概览页截图](docs/screenshot-overview.png)
 
-![Overview page](docs/screenshot-overview.png)
+## 它解决什么问题
 
-## Why
+你写了一个需要语音转文字的工具，想接入 OpenAI 的转写接口，但不想申请 Key、不想按量付费。
+豆包输入法的语音输入本身很快、中文识别很好，却只能在输入框里用。
 
-You are building a tool that needs speech-to-text and want to use the OpenAI transcription API,
-but you do not want to sign up for a key or pay per minute.
-Doubao IME (a Chinese input method by ByteDance) already ships with fast cloud speech recognition
-with strong Chinese accuracy, yet that recognition only works inside its own input box.
-
-Doubao Speech runs a small local server that turns that capability into a standard endpoint:
+Doubao Speech 在本机起一个服务，把这条识别能力变成标准接口：
 
 ```
-Your tool ──POST /v1/audio/transcriptions──▶ Doubao Speech (127.0.0.1:18765)
-                                                    │
-                                                    ▼
-                                     Doubao IME cloud speech recognition
+你的工具 ──POST /v1/audio/transcriptions──▶ Doubao Speech（127.0.0.1:18765）
+                                                  │
+                                                  ▼
+                                       豆包输入法云端语音识别
 ```
 
-Any OpenAI client, SDK or tool that lets you set `base_url` works by changing one line.
+任何允许自定义 `base_url` 的 OpenAI 客户端、SDK 或工具，改一行地址就能用。
 
-## Features
+## 特性
 
-- **OpenAI compatible**: `POST /v1/audio/transcriptions` (`json` / `text` / `verbose_json`), plus `/v1/models` and `/health`.
-- **No login, no key**: works exactly like Doubao IME, no account needed. The device ID is generated locally at random;
-  nothing is read from the IME itself.
-- **Format auto-detection**: wav, WebM/Opus and MP4 (Opus or AAC, including `.m4a` and browser MediaRecorder output),
-  detected by file signature.
-- **Streaming upstream**: audio is sent in 20 ms packets and interim text arrives while uploading;
-  uploads run at 16× real time by default to cut waiting.
-- **Desktop app**: Overview / Settings / Test / Logs pages, lives in the system tray, closes to tray instead of quitting,
-  one-click copy of connection details.
-- **Command line**: `start`, `stop`, `status`, `doctor`, `test`, `config`, `url`.
-- **Local only**: binds to `127.0.0.1`, default port `18765`, never exposed to the network.
-- **Pure Rust**: no `unsafe`, TLS via rustls, runs from a single folder.
+- **OpenAI 兼容**：`POST /v1/audio/transcriptions`（`json` / `text` / `verbose_json`），另有 `/v1/models` 与 `/health`。
+- **免登录、免 Key**：与豆包输入法一致，无需账号；设备号在本地随机生成，不读取输入法的任何数据。
+- **格式自动识别**：按文件头判断 wav、WebM/Opus、MP4（Opus 或 AAC，含 `.m4a` 与浏览器 MediaRecorder 录音）。
+- **上游流式**：音频按 20 ms 包逐个发送，上传过程中即返回增量文本；默认以 16 倍速上传以缩短等待。
+- **桌面界面**：概览 / 设置 / 测试 / 日志四个页面，托盘常驻，关窗不退出，接入信息一键复制。
+- **命令行**：`start` / `stop` / `status` / `doctor` / `test` / `config` / `url`。
+- **只监听本机**：绑定 `127.0.0.1`，默认端口 `18765`，不对外网暴露。
+- **纯 Rust**：无 `unsafe`，TLS 使用 rustls，单目录即可运行。
 
-## Quick Start
+## 快速开始
 
-### 1. Download and run
+### 1. 下载运行
 
-Download `doubao-speech-<version>-windows-x86_64.zip` from [Releases](https://github.com/surge-me/doubao-speech/releases),
-extract it, then double-click `doubao-speech-ui.exe`.
+到 [Releases](https://github.com/surge-me/doubao-speech/releases) 下载 `doubao-speech-<版本>-windows-x86_64.zip`，
+解压后双击 `doubao-speech-ui.exe`。
 
-> The binaries are not code-signed, so Windows may show "Windows protected your PC".
-> Click **More info** → **Run anyway**.
+> 程序没有数字签名，Windows 可能提示「Windows 已保护你的电脑」。点「更多信息」→「仍要运行」即可。
 
-### 2. Start the server
+### 2. 启动服务
 
-Click **Start** on the Overview page, or open a terminal in the extracted folder:
+在界面「概览」页点「启动」，或在解压目录打开终端：
 
 ```powershell
 .\doubao-speech.exe start
 ```
 
-### 3. Call the API
+### 3. 调用接口
 
 ```bash
 curl http://127.0.0.1:18765/v1/audio/transcriptions \
@@ -78,7 +68,7 @@ curl http://127.0.0.1:18765/v1/audio/transcriptions \
 {"text":"这是一次语音测试。"}
 ```
 
-Python (OpenAI SDK):
+Python（OpenAI SDK）：
 
 ```python
 from openai import OpenAI
@@ -88,60 +78,56 @@ with open("test.wav", "rb") as f:
     print(client.audio.transcriptions.create(model="doubao-ime-asr", file=f).text)
 ```
 
-## Connection details
+## 接入信息
 
-| Item | Value |
+| 项 | 值 |
 | --- | --- |
 | base_url | `http://127.0.0.1:18765/v1` |
-| api_key | Any value; the server does not check it |
+| api_key | 任意值，服务端不校验 |
 | model | `doubao-ime-asr` |
 
-## Command line
+## 命令行
 
 ```
-doubao-speech start | stop | restart      Start, stop or restart the local server
-doubao-speech status                        Server status, endpoint and device ID
-doubao-speech test <audio file>             Transcribe one file directly (wav / webm / mp4 / m4a)
-doubao-speech doctor                        Check the runtime environment
-doubao-speech config show | set <k> <v>    Show or change configuration
-doubao-speech url [--copy]                  Print (or copy) the endpoint URL
+doubao-speech start | stop | restart      启停本地服务
+doubao-speech status                        服务状态、接入地址、设备号
+doubao-speech test <音频文件>               直接识别一个文件（wav / webm / mp4 / m4a）
+doubao-speech doctor                        运行环境体检
+doubao-speech config show | set <k> <v>    查看 / 修改配置
+doubao-speech url [--copy]                  打印（或复制）接口地址
 ```
 
-## Build from source
+## 从源码构建
 
-Requires Rust 1.85+ and Visual Studio Build Tools.
+需要 Rust 1.85+ 与 Visual Studio Build Tools。
 
 ```bash
 cargo build --release --workspace
 cargo test --workspace
-python scripts/package.py     # produces dist/doubao-speech/
+python scripts/package.py     # 生成 dist/doubao-speech/
 ```
 
-## FAQ
+## 常见问题
 
-**Where do the results come from?**
-From the Doubao IME cloud service; an internet connection is required. This project contains no recognition model.
+**识别结果是从哪里来的？**
+来自豆包输入法的云端服务，需要联网。本项目不包含任何识别模型。
 
-**Could it stop working?**
-It uses the same endpoint the IME itself uses, but the provider may change it at any time.
-Long-term availability is not guaranteed.
+**会被封吗？**
+本项目使用的是输入法自身的公开接口，但服务方随时可能调整。不保证长期可用。
 
-**Does it support streaming?**
-The upstream link is streaming: audio goes out in 20 ms packets and interim text comes back while uploading,
-with uploads running at 16× real time by default. The public HTTP endpoint, however, accepts one complete audio file
-and returns the final text; live microphone capture and interim callbacks are not provided.
+**支持流式识别吗？**
+上游链路本身是流式的：音频按 20 ms 包逐个发送，服务端边收边返回增量文本，默认以 16 倍速上传以缩短等待。
+但对外接口是「上传一个完整音频文件，返回最终文本」，目前不提供麦克风实时采集和增量结果回调。
 
-**Does it run on Linux or macOS?**
-Only Windows builds are provided at the moment.
+**支持 Linux / macOS 吗？**
+目前只提供 Windows 版本。
 
-## Disclaimer
+## 声明
 
-- This is a personal project, not affiliated with Doubao, ByteDance or OpenAI.
-  "OpenAI compatible" refers to the API format only.
-- Recognition is provided by the Doubao IME cloud service; please follow its terms of service.
-  Use it reasonably and avoid high-volume or commercial use.
-- For learning and personal use only.
+- 本项目为个人项目，与豆包、字节跳动、OpenAI 均无关联。「OpenAI 兼容」仅指接口格式。
+- 识别能力由豆包输入法的云端服务提供，使用时请遵守其服务条款。请合理使用，不要用于高频或商业用途。
+- 仅供学习与个人使用。
 
-## License
+## 许可证
 
 [MIT](LICENSE)
