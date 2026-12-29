@@ -1,0 +1,28 @@
+# doubao-speech 桥服务运行配置（字段与 crates/doubao-core/src/config.rs 的 BridgeConfig 一一对应）。
+# 路径口径：相对路径一律相对「本配置文件所在目录」解析；留空表示用默认值。
+
+# 监听地址（仅回环）
+host = "127.0.0.1"
+port = 18765
+# StartSession 里上报的前台应用名（服务端不校验，可任意）
+app_name = "doubao-ime-speech"
+# 等待最终识别结果的超时（秒）
+timeout_secs = 20
+# 音频包上传节奏倍率：1 = 按包时长实时发送（原节奏）；>1 按倍率加速（0.1–100）。
+# 实测（2026-12-27，3–14 s 录音）：1 倍总耗时 ≈ 音频时长 + 2.9–4.2 s；16 倍起约 0.7–0.9×音频时长
+# （余下为服务端识别耗时），与 50/100 倍差异在测量抖动内。
+upload_speed = 16
+# 上传音频大小上限（字节），默认 30 MiB
+max_body_bytes = 31457280
+# 设备号：留空 = 运行时随机生成 16 位数字并保存到 %APPDATA%\doubao-speech\device_id.txt（不复用豆包输入法的设备号）；
+# 填写时必须是非零整数（服务端按整数解析 userID）
+device_id = ""
+# 以下设备信息只进握手 URL 的 query；服务端不校验（实测乱填也可识别），留空 = 读系统/默认值
+device_brand = ""
+device_model = ""
+os_version = ""
+region = ""
+screen_width = 1920
+screen_height = 1080
+# 日志文件（相对配置文件目录）；留空 = ../logs/doubao-speech.log
+log_file = "../logs/doubao-speech.log"

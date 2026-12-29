@@ -1,0 +1,7 @@
+/target/
+/dist/
+/run/
+/logs/
+*.log
+*.pid
+__pycache__/
